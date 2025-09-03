@@ -1,17 +1,38 @@
+import { db } from '../db';
+import { menuItemsTable } from '../db/schema';
 import { type CreateMenuItemInput, type MenuItem } from '../schema';
+import { eq } from 'drizzle-orm';
 
 export const createMenuItem = async (input: CreateMenuItemInput): Promise<MenuItem> => {
-  // This is a placeholder declaration! Real code should be implemented here.
-  // The goal of this handler is creating a new menu item and persisting it in the database.
-  // Should validate parent item existence if parent_id is provided.
-  return Promise.resolve({
-    id: 1, // Placeholder ID
-    label: input.label,
-    url: input.url,
-    icon: input.icon,
-    order: input.order,
-    parent_id: input.parent_id,
-    is_active: input.is_active,
-    created_at: new Date()
-  } as MenuItem);
+  try {
+    // Validate parent item exists if parent_id is provided
+    if (input.parent_id) {
+      const parentExists = await db.select()
+        .from(menuItemsTable)
+        .where(eq(menuItemsTable.id, input.parent_id))
+        .execute();
+      
+      if (parentExists.length === 0) {
+        throw new Error(`Parent menu item with ID ${input.parent_id} not found`);
+      }
+    }
+
+    // Insert menu item record
+    const result = await db.insert(menuItemsTable)
+      .values({
+        label: input.label,
+        url: input.url,
+        icon: input.icon,
+        order: input.order,
+        parent_id: input.parent_id,
+        is_active: input.is_active
+      })
+      .returning()
+      .execute();
+
+    return result[0];
+  } catch (error) {
+    console.error('Menu item creation failed:', error);
+    throw error;
+  }
 };

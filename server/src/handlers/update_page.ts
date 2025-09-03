@@ -1,18 +1,51 @@
+import { db } from '../db';
+import { pagesTable } from '../db/schema';
 import { type UpdatePageInput, type Page } from '../schema';
+import { eq } from 'drizzle-orm';
 
 export const updatePage = async (input: UpdatePageInput): Promise<Page> => {
-  // This is a placeholder declaration! Real code should be implemented here.
-  // The goal of this handler is updating an existing page in the database.
-  // Should validate page existence and handle partial updates properly.
-  return Promise.resolve({
-    id: input.id,
-    slug: input.slug || 'placeholder-slug',
-    title: input.title || 'Placeholder Title',
-    content: input.content || null,
-    meta_description: input.meta_description || null,
-    is_published: input.is_published ?? false,
-    author_id: 1, // Placeholder author ID
-    created_at: new Date(),
-    updated_at: new Date()
-  } as Page);
+  try {
+    // First, verify the page exists
+    const existingPages = await db.select()
+      .from(pagesTable)
+      .where(eq(pagesTable.id, input.id))
+      .execute();
+
+    if (existingPages.length === 0) {
+      throw new Error(`Page with id ${input.id} not found`);
+    }
+
+    // Build update object with only provided fields
+    const updateData: any = {
+      updated_at: new Date()
+    };
+
+    if (input.slug !== undefined) {
+      updateData.slug = input.slug;
+    }
+    if (input.title !== undefined) {
+      updateData.title = input.title;
+    }
+    if (input.content !== undefined) {
+      updateData.content = input.content;
+    }
+    if (input.meta_description !== undefined) {
+      updateData.meta_description = input.meta_description;
+    }
+    if (input.is_published !== undefined) {
+      updateData.is_published = input.is_published;
+    }
+
+    // Update the page
+    const result = await db.update(pagesTable)
+      .set(updateData)
+      .where(eq(pagesTable.id, input.id))
+      .returning()
+      .execute();
+
+    return result[0];
+  } catch (error) {
+    console.error('Page update failed:', error);
+    throw error;
+  }
 };

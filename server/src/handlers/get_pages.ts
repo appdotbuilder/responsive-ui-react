@@ -1,27 +1,59 @@
+import { db } from '../db';
+import { pagesTable } from '../db/schema';
 import { type Page } from '../schema';
+import { eq } from 'drizzle-orm';
 
 export const getPages = async (): Promise<Page[]> => {
-  // This is a placeholder declaration! Real code should be implemented here.
-  // The goal of this handler is fetching all pages from the database.
-  // Should include filtering by published status and pagination.
-  return [];
+  try {
+    const results = await db.select()
+      .from(pagesTable)
+      .execute();
+
+    return results;
+  } catch (error) {
+    console.error('Failed to fetch pages:', error);
+    throw error;
+  }
 };
 
 export const getPublishedPages = async (): Promise<Page[]> => {
-  // This is a placeholder declaration! Real code should be implemented here.
-  // The goal of this handler is fetching only published pages from the database.
-  return [];
+  try {
+    const results = await db.select()
+      .from(pagesTable)
+      .where(eq(pagesTable.is_published, true))
+      .execute();
+
+    return results;
+  } catch (error) {
+    console.error('Failed to fetch published pages:', error);
+    throw error;
+  }
 };
 
 export const getPageById = async (id: number): Promise<Page | null> => {
-  // This is a placeholder declaration! Real code should be implemented here.
-  // The goal of this handler is fetching a specific page by ID from the database.
-  return null;
+  try {
+    const results = await db.select()
+      .from(pagesTable)
+      .where(eq(pagesTable.id, id))
+      .execute();
+
+    return results[0] || null;
+  } catch (error) {
+    console.error('Failed to fetch page by ID:', error);
+    throw error;
+  }
 };
 
 export const getPageBySlug = async (slug: string): Promise<Page | null> => {
-  // This is a placeholder declaration! Real code should be implemented here.
-  // The goal of this handler is fetching a specific page by slug from the database.
-  // This is commonly used for routing in web applications.
-  return null;
+  try {
+    const results = await db.select()
+      .from(pagesTable)
+      .where(eq(pagesTable.slug, slug))
+      .execute();
+
+    return results[0] || null;
+  } catch (error) {
+    console.error('Failed to fetch page by slug:', error);
+    throw error;
+  }
 };

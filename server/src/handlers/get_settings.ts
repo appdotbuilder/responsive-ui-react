@@ -1,21 +1,41 @@
+import { db } from '../db';
+import { settingsTable } from '../db/schema';
+import { eq } from 'drizzle-orm';
 import { type Setting } from '../schema';
 
 export const getSettings = async (): Promise<Setting[]> => {
-  // This is a placeholder declaration! Real code should be implemented here.
-  // The goal of this handler is fetching all application settings from the database.
-  return [];
+  try {
+    const results = await db.select()
+      .from(settingsTable)
+      .execute();
+
+    return results;
+  } catch (error) {
+    console.error('Failed to fetch settings:', error);
+    throw error;
+  }
 };
 
 export const getSettingByKey = async (key: string): Promise<Setting | null> => {
-  // This is a placeholder declaration! Real code should be implemented here.
-  // The goal of this handler is fetching a specific setting by key from the database.
-  // This is commonly used for retrieving configuration values.
-  return null;
+  try {
+    const results = await db.select()
+      .from(settingsTable)
+      .where(eq(settingsTable.key, key))
+      .execute();
+
+    return results.length > 0 ? results[0] : null;
+  } catch (error) {
+    console.error('Failed to fetch setting by key:', error);
+    throw error;
+  }
 };
 
 export const getSettingValue = async (key: string): Promise<string | null> => {
-  // This is a placeholder declaration! Real code should be implemented here.
-  // The goal of this handler is fetching only the value of a specific setting.
-  // Returns null if the setting doesn't exist.
-  return null;
+  try {
+    const setting = await getSettingByKey(key);
+    return setting ? setting.value : null;
+  } catch (error) {
+    console.error('Failed to fetch setting value:', error);
+    throw error;
+  }
 };
